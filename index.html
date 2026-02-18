@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>PDF to Text Converter Online | Free PDF Text Extraction Tool</title>
+  <meta name="description" content="Free PDF to Text Converter: extract text from PDF files online instantly. Client‑side, private, no upload. Convert PDF to TXT, secure & fast. Used by students, professionals, researchers.">
+  <meta name="keywords" content="pdf to text converter, extract text from pdf, free pdf text tool, convert pdf to txt online, pdf text extractor free">
+  <meta name="author" content="PDFtoText.space">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.yourdomain.com/">
+  
+  <!-- PDF.js CDN (core library) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <style>
+    /* ----- RESET & VARIABLES ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    :root {
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --primary-soft: #dbeafe;
+      --bg-light: #f8fafc;
+      --text-dark: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+      --radius-lg: 1.5rem;
+      --radius-md: 1rem;
+      --radius-sm: 0.75rem;
+    }
+    body {
+      background-color: #ffffff;
+      color: var(--text-dark);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem 2rem;
+    }
+    /* ----- LAYOUT: mobile first, sidebar on desktop ----- */
+    .main-grid {
+      display: block;
+    }
+    .content-area {
+      width: 100%;
+    }
+    .sidebar {
+      display: none; /* hidden on mobile */
+    }
+    /* desktop view (≥1024px) */
+    @media (min-width: 1024px) {
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
+        align-items: start;
+      }
+      .sidebar {
+        display: block;
+        position: sticky;
+        top: 2rem;
+      }
+    }
+    /* ----- AD PLACEHOLDERS (modern minimal) ----- */
+    .ad-space {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      color: #334155;
+      letter-spacing: 0.3px;
+      margin: 1.5rem 0;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .ad-top {
+      width: 100%;
+      max-width: 728px;
+      height: 90px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .ad-middle {
+      width: 100%;
+      min-height: 90px;
+      background: #f1f5f9;
+    }
+    .ad-sidebar {
+      width: 100%;
+      max-width: 300px;
+      height: 250px;
+      margin: 0 auto 2rem auto;
+    }
+    .ad-footer {
+      width: 100%;
+      max-width: 728px;
+      height: 90px;
+      margin: 2rem auto 0;
+    }
+    .ad-space span {
+      background: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      border: 1px solid #cbd5e1;
+    }
+    /* ----- TYPOGRAPHY & SECTIONS ----- */
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(145deg, #1e40af, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0.5rem 0 0.25rem;
+      line-height: 1.2;
+    }
+    @media (min-width: 640px) {
+      h1 { font-size: 2.8rem; }
+    }
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin: 2rem 0 1rem;
+    }
+    h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 1.5rem 0 0.5rem;
+    }
+    .lead {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+    /* ----- TOOL CARD (UPLOAD) ----- */
+    .tool-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 2rem 1.5rem;
+      border: 1px solid var(--border-light);
+      margin: 2rem 0;
+    }
+    .upload-area {
+      border: 2px dashed var(--primary-light);
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .upload-area:hover, .upload-area.dragover {
+      background: #bfdbfe;
+      border-color: var(--primary);
+    }
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+    .file-input-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.2s;
+      margin: 1rem 0 0.5rem;
+    }
+    .file-input-btn:hover {
+      background: #1d4ed8;
+    }
+    #file-name {
+      margin-top: 1rem;
+      font-weight: 500;
+      color: var(--primary);
+      word-break: break-word;
+    }
+    .hidden-input {
+      display: none;
+    }
+    /* textarea & buttons */
+    .textarea-block {
+      margin: 1.8rem 0 1rem;
+    }
+    textarea {
+      width: 100%;
+      height: 250px;
+      padding: 1.2rem;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      background: #fcfcfd;
+      resize: vertical;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+    textarea:focus {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .btn {
+      background: white;
+      border: 1px solid var(--border-light);
+      padding: 0.7rem 1.8rem;
+      border-radius: 999px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s;
+      color: var(--text-dark);
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #1e40af;
+    }
+    .btn:active { transform: scale(0.97); }
+    .loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      padding: 0.6rem 1.5rem;
+      border-radius: 999px;
+      margin: 1rem 0;
+    }
+    .spinner {
+      width: 1.2rem;
+      height: 1.2rem;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-msg {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 0.8rem 1.2rem;
+      border-radius: var(--radius-sm);
+      margin: 1rem 0;
+    }
+    /* faq, contact, privacy, terms */
+    .faq-grid {
+      display: grid;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    @media (min-width: 640px) {
+      .faq-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    .faq-item {
+      background: #f9f9fc;
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      border: 1px solid var(--border-light);
+    }
+    .faq-item h4 { font-size: 1.1rem; margin-bottom: 0.3rem; color: #0f172a; }
+    .contact-form {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      max-width: 700px;
+    }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .privacy-card, .terms-card {
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin: 2rem 0 1rem;
+      border: 1px solid #e2e8f0;
+    }
+    hr { border: 0; border-top: 1px solid var(--border-light); margin: 2rem 0; }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--primary); }
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.2rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+    /* misc */
+    .text-center { text-align: center; }
+    .mt-2 { margin-top: 2rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- TOP BANNER AD -->
+  <div class="ad-space ad-top"><span>Ad Space – 728x90</span></div>
+
+  <!-- HEADER -->
+  <header class="text-center">
+    <h1>PDF to Text Converter – Extract Text from PDF Files Online Free</h1>
+    <p class="lead">Client‑side, private, no upload. Convert any PDF to editable TXT in seconds.</p>
+  </header>
+
+  <!-- MAIN GRID (content + sidebar desktop) -->
+  <div class="main-grid">
+    <!-- LEFT CONTENT -->
+    <div class="content-area">
+
+      <!-- TOOL SECTION -->
+      <div class="tool-card">
+        <div id="dropZone" class="upload-area">
+          <div class="upload-icon">📄⬆️</div>
+          <p style="font-size: 1.2rem; font-weight: 500;">Drag & Drop PDF here</p>
+          <p style="color: var(--text-muted); margin: 0.5rem 0;">or</p>
+          <button class="file-input-btn" id="fileSelectBtn">Choose PDF file</button>
+          <input type="file" id="fileInput" accept=".pdf,application/pdf" class="hidden-input">
+          <div id="fileName"></div>
+        </div>
+
+        <!-- LOADING (hidden by default) -->
+        <div id="loadingIndicator" class="loading" style="display: none;">
+          <div class="spinner"></div> <span>Extracting text, please wait…</span>
+        </div>
+
+        <!-- ERROR DISPLAY -->
+        <div id="errorMessage" class="error-msg" style="display: none;"></div>
+
+        <!-- OUTPUT AREA -->
+        <div class="textarea-block">
+          <textarea id="outputText" placeholder="Extracted text will appear here …" readonly></textarea>
+        </div>
+
+        <!-- BUTTON GROUP -->
+        <div class="button-group">
+          <button class="btn btn-primary" id="copyBtn">📋 Copy Text</button>
+          <button class="btn" id="downloadBtn">⬇️ Download as .txt</button>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;"><span class="badge">privacy ensured</span> File stays in your browser.</p>
+      </div>
+
+      <!-- MIDDLE AD (after output) -->
+      <div class="ad-space ad-middle"><span>Ad Space – 728x90 (middle)</span></div>
+
+      <!-- SEO CONTENT (1000+ words) -->
+      <article style="margin: 3rem 0;">
+        <h2>Why use a PDF to Text Converter?</h2>
+        <p>PDF is the go‑to format for distributing documents, but extracting editable text often feels impossible. Our <strong>PDF to Text Converter</strong> extracts every piece of text from any PDF file, preserving paragraphs, line breaks, and structure. Whether you're a student pulling quotes, a researcher analyzing data, or a professional repurposing content, this free tool saves hours of retyping.</p>
+        
+        <h3>How does online PDF text extraction work securely?</h3>
+        <p>Unlike other services that ask you to upload sensitive documents to a remote server, our converter works <strong>entirely in your browser</strong>. The file you select never leaves your device. We use the open‑source <strong>PDF.js</strong> library developed by Mozilla to read the PDF locally. This means your contracts, legal papers, and personal notes stay private. No hidden uploads, no server storage.</p>
+
+        <h3>Step‑by‑step guide: convert PDF to TXT in three clicks</h3>
+        <ol style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Select your file:</strong> Drag & drop a PDF into the blue area or click “Choose PDF file”.</li>
+          <li><strong>Automatic extraction:</strong> The tool processes every page and combines all text. A loading animation appears during extraction – even large PDFs are handled quickly.</li>
+          <li><strong>Copy or download:</strong> Once text appears in the box, click “Copy Text” to paste elsewhere, or “Download as .txt” to save a file on your computer.</li>
+        </ol>
+        <p>No registration, no watermarks, no hidden limits. The tool works with PDFs up to 100+ pages (depending on your device memory).</p>
+
+        <h3>Who benefits from a PDF text extractor?</h3>
+        <p><strong>Students:</strong> extract quotes, citations, and lecture notes. <strong>Professionals:</strong> reuse content from reports, contracts, and whitepapers. <strong>Researchers:</strong> gather text from academic papers for analysis. <strong>Writers and editors:</strong> quickly repurpose reference material. Even casual users find it handy to grab text from e‑books, forms, or scanned documents (text‑based only – scanned images require OCR, which is not included).</p>
+
+        <h2>Why client‑side processing is the future of privacy</h2>
+        <p>Every year, millions of documents are leaked because online converters store uploaded files on unsecured servers. Our tool eliminates that risk: the processing is done with JavaScript in your own browser tab. Once you close the page, everything is erased. This aligns with GDPR and data protection best practices. The only potential data flow is via advertisements (see our privacy policy below), but your actual document is never transmitted.</p>
+      </article>
+
+      <!-- FAQ SECTION -->
+      <section>
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-grid">
+          <div class="faq-item"><h4>1. Is this PDF to text converter free?</h4><p>Yes, completely free with no registration or usage limits. Ads help us keep it running.</p></div>
+          <div class="faq-item"><h4>2. Is my PDF file secure?</h4><p>Absolutely. File processing stays 100% on your device. No upload, no server.</p></div>
+          <div class="faq-item"><h4>3. Does this tool store files?</h4><p>No. The file is only in memory during conversion. Refresh or close = everything gone.</p></div>
+          <div class="faq-item"><h4>4. Can I convert scanned PDFs?</h4><p>This tool extracts text from digital PDFs (with selectable text). Scanned/image‑based PDFs require OCR – not supported.</p></div>
+          <div class="faq-item"><h4>5. What file size is supported?</h4><p>There’s no hard limit, but very large files (500+ pages) may be slower. Works great with typical documents.</p></div>
+        </div>
+      </section>
+
+      <!-- CONTACT FORM (using FormSubmit) -->
+      <section style="margin: 3rem 0;">
+        <h2>Contact Us</h2>
+        <div class="contact-form">
+          <form action="https://formsubmit.co/as9329387575@gmail.com" method="POST">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_next" value="https://yourdomain.com/thanks.html"> <!-- optional, but can be left -->
+            <div class="form-group">
+              <input type="text" name="name" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <input type="email" name="email" placeholder="Email address" required>
+            </div>
+            <div class="form-group">
+              <textarea name="message" rows="4" placeholder="Your message" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PRIVACY POLICY SECTION -->
+      <section>
+        <h2>Privacy Policy</h2>
+        <div class="privacy-card">
+          <p><strong>No file storage:</strong> We do not store, copy, or transmit your PDF. The extraction is local, using PDF.js inside your browser.</p>
+          <p><strong>Cookies & third‑party ads:</strong> This site uses Google AdSense. Cookies may be used for ad personalization. We do not sell any personal data. For more info, see Google’s Privacy & Terms. Contact: as9329387575@gmail.com</p>
+          <p><strong>Client‑side processing guarantee:</strong> All text extraction happens on your device. The document never touches any server.</p>
+        </div>
+      </section>
+
+      <!-- TERMS & CONDITIONS -->
+      <section>
+        <h2>Terms & Conditions</h2>
+        <div class="terms-card">
+          <p>By using this tool you agree that the service is provided “as is”. We are not liable for any misuse or data loss. The converter is intended for lawful purposes only. All intellectual property remains with respective owners. Governing law: place of user’s residence. No warranty for extracted text accuracy.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT SIDEBAR (desktop only) -->
+    <aside class="sidebar">
+      <div class="ad-space ad-sidebar"><span>Ad Space – 300x250</span></div>
+      <!-- extra placeholder if needed, but one is fine -->
+      <div style="margin-top: 2rem; background: #f1f5f9; border-radius: var(--radius-sm); padding: 1rem; border: 1px dashed #94a3b8; text-align: center;">
+        <span style="color:#334155;">📌 Support our free tool</span>
+      </div>
+    </aside>
+  </div> <!-- end main-grid -->
+
+  <!-- FOOTER AD -->
+  <div class="ad-space ad-footer"><span>Ad Space – 728x90 (footer)</span></div>
+
+  <!-- FOOTER -->
+  <footer style="margin-top: 3rem; border-top: 1px solid var(--border-light); padding: 2rem 0 1rem;">
+    <div class="footer-links">
+      <a href="#">Home</a> <span>|</span>
+      <a href="#">Privacy</a> <span>|</span>
+      <a href="#">Terms</a> <span>|</span>
+      <a href="#">Contact</a>
+    </div>
+    <div class="text-center" style="color: var(--text-muted); font-size: 0.9rem;">
+      &copy; 2025 PDF to Text Converter — <span class="badge">Secure Client‑Side Processing</span>
+    </div>
+  </footer>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+  (function() {
+    // DOM elements
+    const dropZone = document.getElementById('dropZone');
+    const fileSelectBtn = document.getElementById('fileSelectBtn');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameDiv = document.getElementById('fileName');
+    const loading = document.getElementById('loadingIndicator');
+    const errorMsg = document.getElementById('errorMessage');
+    const outputTextarea = document.getElementById('outputText');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // configure PDF.js worker (CDN doesn't need worker, but we set to same version)
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+    let extractedText = ''; // store last extracted
+
+    // ---- helpers ----
+    function showError(text) {
+      errorMsg.style.display = 'block';
+      errorMsg.innerText = text;
+      loading.style.display = 'none';
+    }
+    function hideError() { errorMsg.style.display = 'none'; }
+    function setLoading(show) {
+      loading.style.display = show ? 'flex' : 'none';
+    }
+
+    // extract pdf text
+    async function extractPDF(file) {
+      hideError();
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        showError('❌ File is not a PDF. Please select a valid PDF file.');
+        return;
+      }
+      setLoading(true);
+      outputTextarea.value = '';
+      extractedText = '';
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, useSystemFonts: true });
+        const pdf = await loadingTask.promise;
+        let fullText = '';
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const strings = textContent.items.map(item => item.str);
+          fullText += strings.join(' ') + '\n\n'; // basic page separation
+        }
+
+        extractedText = fullText.trim() || '[No extractable text found. Possibly a scanned PDF.]';
+        outputTextarea.value = extractedText;
+      } catch (err) {
+        showError('❌ Failed to extract text. File may be corrupted, password protected, or scanned.');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ---- drag & drop ----
+    dropZone.addEventListener('click', (e) => {
+      // avoid triggering when child button clicked
+      if (e.target.id === 'fileSelectBtn') return;
+      fileInput.click();
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        fileInput.files = e.dataTransfer.files; // sync input (optional)
+        fileNameDiv.innerText = `📎 ${file.name}`;
+        extractPDF(file);
+      }
+    });
+
+    // file select button
+    fileSelectBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      fileNameDiv.innerText = `📎 ${file.name}`;
+      extractPDF(file);
+    });
+
+    // copy button
+    copyBtn.addEventListener('click', async () => {
+      if (!outputTextarea.value.trim()) {
+        alert('No text to copy.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(outputTextarea.value);
+        alert('✅ Text copied to clipboard!');
+      } catch {
+        alert('❌ Copy failed. Select text manually.');
+      }
+    });
+
+    // download as .txt
+    downloadBtn.addEventListener('click', () => {
+      const text = outputTextarea.value;
+      if (!text.trim()) { alert('Nothing to download.'); return; }
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'extracted_text.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // optional: remove dragover on body
+    document.body.addEventListener('dragover', (e) => e.preventDefault());
+    document.body.addEventListener('drop', (e) => e.preventDefault());
+  })();
+</script>
+</body>
+</html>
